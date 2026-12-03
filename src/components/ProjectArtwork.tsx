@@ -517,9 +517,10 @@ export function FluentArtwork({ compact = false }: ArtworkProps) {
 
 /**
  * FIG. 05 — MeetMind AI:
- * Whisper Waveform -> Map-Reduce Bezier Flow (8B -> 70B) -> 384-dim pgvector Citations
+ * Live WebAudio VAD -> Hybrid BM25 + pgvector RRF (k=60) & Cross-Meeting Decision Drift
  */
 export function MeetMindArtwork({ compact = false }: ArtworkProps) {
+  const [mode, setMode] = useState<"rrf" | "drift">("rrf");
   const bars = [26, 48, 72, 42, 85, 62, 34, 78, 56, 38, 66, 44];
 
   return (
@@ -530,56 +531,91 @@ export function MeetMindArtwork({ compact = false }: ArtworkProps) {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--ink-muted)]">
-          Whisper Large v3
+          VAD · Hybrid RRF
         </span>
-        <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2 py-0.5 font-mono text-[9px] text-[var(--accent)]">
-          384-dim pgvector
-        </span>
+        <div className="flex gap-1">
+          {(
+            [
+              ["rrf", "RRF k=60"],
+              ["drift", "Drift NLI"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMode(id);
+              }}
+              className={`rounded-md px-1.5 py-0.5 font-mono text-[8.5px] transition-colors ${
+                mode === id
+                  ? "bg-[var(--ink-primary)] text-[var(--bg-paper)]"
+                  : "bg-[var(--bg-card)] text-[var(--ink-muted)]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Whisper Audio Waveform */}
-      <div className="my-2 flex h-8 items-center justify-between gap-1 px-1">
-        {bars.map((h, i) => (
-          <motion.div
-            key={i}
-            animate={{
-              height: [`${Math.max(22, h * 0.38)}%`, `${h}%`, `${Math.max(24, h * 0.45)}%`],
-            }}
-            transition={{
-              duration: 1.5 + (i % 4) * 0.28,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: i * 0.06,
-            }}
-            className={`w-1.5 rounded-full ${
-              i === 4 || i === 7 ? "bg-[var(--accent)]" : "bg-[var(--ink-primary)]/75"
-            }`}
-          />
-        ))}
-      </div>
+      {mode === "rrf" ? (
+        <>
+          {/* Whisper VAD Waveform */}
+          <div className="my-2 flex h-8 items-center justify-between gap-1 px-1">
+            {bars.map((h, i) => (
+              <motion.div
+                key={i}
+                animate={{
+                  height: [`${Math.max(22, h * 0.38)}%`, `${h}%`, `${Math.max(24, h * 0.45)}%`],
+                }}
+                transition={{
+                  duration: 1.5 + (i % 4) * 0.28,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 0.06,
+                }}
+                className={`w-1.5 rounded-full ${
+                  i === 4 || i === 7 ? "bg-[var(--accent)]" : "bg-[var(--ink-primary)]/75"
+                }`}
+              />
+            ))}
+          </div>
 
-      {/* Map-Reduce Merge Row */}
-      <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[9px]">
-        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] py-1 text-[var(--ink-secondary)]">
-          8B Chunk A
+          <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[8.5px]">
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] py-1 text-[var(--ink-secondary)]">
+              BM25 GIN
+            </div>
+            <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] py-1 text-[var(--ink-secondary)]">
+              384d ONNX
+            </div>
+            <motion.div
+              animate={{ borderColor: ["rgba(224,78,38,0.3)", "rgba(224,78,38,0.9)", "rgba(224,78,38,0.3)"] }}
+              transition={{ duration: 2.2, repeat: Infinity }}
+              className="rounded-lg border bg-[var(--accent-soft)] py-1 font-semibold text-[var(--accent)]"
+            >
+              100% R@5
+            </motion.div>
+          </div>
+        </>
+      ) : (
+        <div className="my-2 space-y-1.5 font-mono text-[8.5px]">
+          <div className="flex items-center justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[var(--ink-muted)]">
+            <span className="line-through">Sprint #2: Redis Locks</span>
+            <span className="rounded bg-[var(--bg-well)] px-1.5 py-0.5 text-[8px]">SUPERSEDED</span>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border border-[var(--accent)]/50 bg-[var(--accent-soft)] px-2.5 py-1.5 font-semibold text-[var(--ink-primary)]">
+            <span>Sprint #5: Postgres UNLOGGED</span>
+            <span className="text-[var(--accent)]">ACTIVE ↗</span>
+          </div>
         </div>
-        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] py-1 text-[var(--ink-secondary)]">
-          8B Chunk B
-        </div>
-        <motion.div
-          animate={{ borderColor: ["rgba(224,78,38,0.3)", "rgba(224,78,38,0.9)", "rgba(224,78,38,0.3)"] }}
-          transition={{ duration: 2.2, repeat: Infinity }}
-          className="rounded-lg border bg-[var(--accent-soft)] py-1 font-semibold text-[var(--accent)]"
-        >
-          70B Merge
-        </motion.div>
-      </div>
+      )}
 
       {!compact && (
         <div className="mt-2.5 flex items-center justify-between border-t border-dashed border-[var(--border-strong)] pt-2.5 font-mono text-[9px] text-[var(--ink-secondary)]">
-          <span>Zod + Resend Auto-Mail</span>
+          <span>Span Guard: 92% · 0.980 MRR</span>
           <span className="rounded bg-[var(--ink-primary)] px-1.5 py-0.5 text-[var(--bg-paper)]">
-            [Cite: Sync #14]
+            ADR-004.md
           </span>
         </div>
       )}

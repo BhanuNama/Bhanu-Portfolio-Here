@@ -941,21 +941,21 @@ function FluentCaseArtboard() {
 /* 5. MEETMIND AI                                                             */
 /* -------------------------------------------------------------------------- */
 function MeetMindCaseArtboard() {
-  const [tab, setTab] = useState<"extract" | "rag">("rag");
+  const [tab, setTab] = useState<"rag" | "drift" | "vad">("rag");
   const [qIdx, setQIdx] = useState(0);
 
   const bars = [28, 52, 76, 44, 90, 66, 36, 82, 58, 42, 70, 48, 84, 54];
 
   const queries = [
     {
-      q: "Why did long transcript extraction need Map-Reduce?",
-      cite: "Architecture Sync #14 · cos 0.93",
-      ans: "Recordings over 12k chars are split into overlapping 3k-char chunks, extracted concurrently via LLaMA 3.1 8B, and merged/deduplicated by LLaMA 3.3 70B.",
+      q: "Exact Token: Where did ERR_HFP_8KHZ or PR #418 appear?",
+      cite: "Audio Sync #14 · [04:12] · RRF k=60",
+      ans: "PostgreSQL tsvector GIN matched exact error identifier tokens merged via match_meeting_hybrid SQL RPC (100% Recall@5, 0.980 MRR across 50 queries) with deterministic >=0.80 span verification.",
     },
     {
-      q: "How are semantic search results isolated per user?",
-      cite: "Supabase Migration #03 · cos 0.91",
-      ans: "All API routes verify Clerk sessions server-side and pass filter_user_id into the match_meeting_embeddings vector(384) Postgres RPC.",
+      q: "Decision Drift: Why did we stop using Redis Cluster?",
+      cite: "Backend Review #05 · [11:45] · NLI Confirmed",
+      ans: "Sprint #5 contradicted Sprint #2 by replacing Redis Cluster locks with Postgres UNLOGGED tables—automatically updating the prior decision to CONFLICTING/SUPERSEDED and drafting ADR-004.md.",
     },
   ];
 
@@ -964,13 +964,14 @@ function MeetMindCaseArtboard() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
         <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-primary)]">
           <Sparkles className="h-4 w-4 text-[var(--accent)]" />
-          <span className="font-semibold">MAP-REDUCE &amp; PGVECTOR WORKSPACE</span>
+          <span className="font-semibold">DECISION MEMORY · HYBRID RRF &amp; VAD WORKSPACE</span>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {(
             [
-              ["rag", "Cited RAG Search (384-dim)"],
-              ["extract", "Map-Reduce Zod Output"],
+              ["rag", "Hybrid RRF (100% R@5)"],
+              ["drift", "Decision Drift + Zombies"],
+              ["vad", "WebAudio VAD + Telemetry"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -980,7 +981,7 @@ function MeetMindCaseArtboard() {
                 paperSound.playClick();
                 setTab(id);
               }}
-              className={`rounded-full px-3 py-1 font-mono text-[11px] font-medium ${
+              className={`rounded-full px-3 py-1 font-mono text-[10px] font-medium ${
                 tab === id
                   ? "bg-[var(--ink-primary)] text-[var(--bg-paper)]"
                   : "border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-secondary)]"
@@ -992,7 +993,7 @@ function MeetMindCaseArtboard() {
         </div>
       </div>
 
-      {/* Live Whisper Waveform -> Map-Reduce Pipeline Strip */}
+      {/* Live WebAudio VAD -> Map-Reduce Pipeline Strip */}
       <div className="mt-5 grid items-center gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-paper)] p-4 sm:grid-cols-12">
         <div className="flex h-10 items-center justify-between gap-1 sm:col-span-5">
           {bars.map((h, i) => (
@@ -1016,13 +1017,13 @@ function MeetMindCaseArtboard() {
 
         <div className="grid grid-cols-3 gap-2 text-center font-mono text-[10px] sm:col-span-7">
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] py-2 text-[var(--ink-secondary)]">
-            Whisper v3
+            VAD + Whisper v3
           </div>
           <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] py-2 text-[var(--ink-secondary)]">
-            3× LLaMA 8B Map
+            BGE-Small ONNX
           </div>
           <div className="rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] py-2 font-semibold text-[var(--accent)]">
-            70B Reduce + pgvector
+            BM25 + pgvector RRF
           </div>
         </div>
       </div>
@@ -1050,25 +1051,69 @@ function MeetMindCaseArtboard() {
                 </button>
               ))}
             </div>
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-paper)] p-5 lg:col-span-7">
-              <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
-                Grounded LLaMA 3.3 70B Response
+            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-paper)] p-5 lg:col-span-7">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                  <span>Span-Grounded Hybrid RAG Synthesis</span>
+                  <span className="font-semibold text-[var(--accent)]">50-Query Eval: 100% R@5 · 0.980 MRR</span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">
+                  {queries[qIdx].ans}
+                </p>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">
-                {queries[qIdx].ans}
-              </p>
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-3 py-1 font-mono text-[10px] text-[var(--bg-paper)]">
-                {queries[qIdx].cite}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--ink-primary)] px-3 py-1 font-mono text-[10px] text-[var(--bg-paper)]">
+                  {queries[qIdx].cite}
+                </span>
+                <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 py-1 font-mono text-[10px] text-[var(--ink-secondary)]">
+                  Span Grounding: 92.0%
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : tab === "drift" ? (
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="space-y-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-paper)] p-4 lg:col-span-7">
+              <div className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                Cross-Meeting NLI Drift Lineage (sim &gt;= 0.72)
+              </div>
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-card)] p-3 font-mono text-xs">
+                <div className="flex items-center justify-between text-[var(--ink-muted)]">
+                  <span className="line-through">Sprint #2 · Use Redis Cluster for session locks</span>
+                  <span className="rounded-full bg-[var(--bg-well)] px-2 py-0.5 text-[9px]">SUPERSEDED</span>
+                </div>
+              </div>
+              <div className="rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-soft)] p-3 font-mono text-xs">
+                <div className="flex items-center justify-between font-semibold text-[var(--ink-primary)]">
+                  <span>Sprint #5 · Replace Redis with Postgres UNLOGGED</span>
+                  <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[9px] text-white">ACTIVE · ADR-004.md</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-paper)] p-4 lg:col-span-5">
+              <div>
+                <div className="font-mono text-[10px] uppercase text-[var(--accent)]">
+                  Zombie Task Detector (Jaccard &gt;= 0.65)
+                </div>
+                <div className="mt-2 text-sm font-bold text-[var(--ink-primary)]">
+                  Migrate connection pooler to port 6543
+                </div>
+                <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                  Flagged automatically as unfinished across 3 consecutive sprints with 1-click GitHub Issue Markdown export.
+                </p>
+              </div>
+              <div className="mt-3 font-mono text-[10px] text-[var(--ink-muted)]">
+                stale_streak = 3 · Export Ready
               </div>
             </div>
           </div>
         ) : (
           <div className="grid gap-3 font-mono text-xs sm:grid-cols-4">
             {[
-              { title: "Summary", detail: "2–4 sentence Zod recap" },
-              { title: "Action Items", detail: "Owner + due date + toggle" },
-              { title: "Decisions", detail: "Tracked key outcomes" },
-              { title: "Blockers & Tone", detail: "Risk flags + sentiment" },
+              { title: "WebAudio VAD", detail: "RMS < 0.015 · 450 ms pause cut" },
+              { title: "Talk Telemetry", detail: "WPM, longest turn & share" },
+              { title: "Local ONNX", detail: "Xenova/bge-small-en-v1.5 384d" },
+              { title: "Auto Exports", detail: "ADR-00X.md + GitHub Issue" },
             ].map((b) => (
               <div
                 key={b.title}

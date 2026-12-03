@@ -81,7 +81,7 @@ const RECENT_COMMITS = [
   },
   {
     repo: "meetmind-ai",
-    msg: "feat(rag): 8B -> 70B map-reduce & 384-dim pgvector citations",
+    msg: "feat(v2): Hybrid BM25+pgvector RRF, Decision Drift & WebAudio VAD",
     tag: "Next.js 16",
   },
   {

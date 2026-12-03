@@ -45,16 +45,16 @@ export function ProjectSimulator({ projectId }: { projectId: string }) {
   // MeetMind AI
   const meetQuestions = [
     {
-      q: "What were the Q2 API blockers?",
-      cite: "Eng Sync #14 · 04:12",
+      q: "Exact ID: Where was ERR_HFP_8KHZ fixed?",
+      cite: "Eng Sync #14 · [04:12] · RRF k=60",
       answer:
-        "Rate limits on Whisper batch chunks caused timeouts on 60m+ recordings; resolved by parallel LLaMA 3.1 8B map-reduce chunking before LLaMA 3.3 70B merge.",
+        "Hybrid BM25 GIN + 384-dim pgvector HNSW RPC (100% Recall@5 · 0.980 MRR on 50-query eval) matched exact token #418 with 92.0% span grounding.",
     },
     {
-      q: "How are transcript citations verified?",
-      cite: "RAG Spec #08 · 11:45",
+      q: "Drift Check: Did Sprint #5 override Redis locks?",
+      cite: "Architecture #05 · [11:45] · NLI Judge",
       answer:
-        "150-word overlapping chunks are embedded via all-MiniLM-L6-v2 (384-dim) into Supabase pgvector and queried via match_meeting_embeddings RPC.",
+        "Decision Drift NLI flagged contradiction (sim >= 0.72), updating Sprint #2 Redis decision to SUPERSEDED/CONFLICTING and generating ADR-004.md.",
     },
   ];
   const [meetIdx, setMeetIdx] = useState<number>(0);
@@ -244,10 +244,10 @@ export function ProjectSimulator({ projectId }: { projectId: string }) {
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
             <Sparkles className="h-3 w-3" />
-            Live Cited RAG Simulator
+            Hybrid RRF + Drift Simulator
           </span>
           <span className="font-mono text-[10px] text-[var(--ink-muted)]">
-            MiniLM-L6-v2 · 384-dim
+            BGE-Small ONNX · 384-dim
           </span>
         </div>
 
@@ -282,8 +282,8 @@ export function ProjectSimulator({ projectId }: { projectId: string }) {
             {active.answer}
           </p>
           <div className="mt-2.5 flex items-center justify-between font-mono text-[10px] text-[var(--accent)]">
-            <span>SOURCE MATCH: {active.cite}</span>
-            <span>pgvector cos: 0.92</span>
+            <span>SOURCE: {active.cite}</span>
+            <span>R@5: 100% · MRR: 0.980</span>
           </div>
         </motion.div>
       </div>
